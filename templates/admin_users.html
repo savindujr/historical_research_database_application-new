@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Manage Users - Tiaki Taonga Trust</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        .delete-form { background: #fff3f3; padding: 10px; border-radius: 5px; margin: 5px 0; }
+        .password-input { padding: 5px; width: 150px; border: 1px solid #ccc; border-radius: 3px; }
+        .delete-btn { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+        .delete-btn:hover { background: #c0392b; }
+        .admin-badge { background: gold; color: #333; padding: 2px 8px; border-radius: 3px; font-size: 0.8em; }
+        .system-badge { background: #95a5a6; color: white; padding: 2px 8px; border-radius: 3px; font-size: 0.8em; }
+        .nav-links { margin: 20px 0; }
+        .nav-links a { margin-right: 15px; }
+    </style>
+</head>
+<body>
+    <h1>👥 Manage Users</h1>
+    
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}">← Home</a>
+        <a href="{{ url_for('admin_dashboard') }}">📊 Dashboard</a>
+        <a href="{{ url_for('list_users') }}">👁️ View Users (Read-Only)</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="flash {{ category }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- 👑 Registration Section - Only visible to Rachel -->
+    {% if session.user_email == rachel_email %}
+    <div style="margin: 20px 0 30px 0; padding: 20px; background: #f0f9ff; border-radius: 10px; border: 1px solid #b8e0ff;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <div>
+                <h2 style="margin: 0 0 5px 0; color: #0369a1;">➕ Register New Trust Member</h2>
+                <p style="margin: 0; color: #0284c7;">Create accounts for researchers and trust members</p>
+            </div>
+            <a href="{{ url_for('admin_register_user') }}" 
+               style="display: inline-block; background: #27ae60; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 10px;">
+                ➕ Register New User
+            </a>
+        </div>
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #7dd3fc;">
+            <p style="margin: 5px 0; color: #0369a1; font-size: 0.9em;">
+                <span style="display: inline-block; margin-right: 20px;">📧 New users get login details from you</span>
+                <span style="display: inline-block; margin-right: 20px;">🔑 They can change password after first login</span>
+                <span style="display: inline-block;">👤 All users can view and add research items</span>
+            </p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Name</th>
+                <th>Joined</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.user_id }}</td>
+                <td>
+                    {{ user.email }}
+                    {% if user.email == rachel_email %}
+                        <span class="admin-badge">👑 Chairperson</span>
+                    {% endif %}
+                    {% if user.email == 'Admin' %}
+                        <span class="system-badge">⚙️ System Account</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.first_name or '' }} {{ user.last_name or '' }}</td>
+                <td>{{ user.created_at }}</td>
+                <td>{{ user.last_login or 'Never' }}</td>
+                <td>
+                    {% if session.user_email == rachel_email %}
+                        {% if session.user_id != user.user_id and user.email != 'Admin' %}
+                            <div class="delete-form">
+                                <form method="post" action="{{ url_for('admin_delete_user', user_id=user.user_id) }}" 
+                                      onsubmit="return confirm('Delete user {{ user.email }}? This cannot be undone.');">
+                                    <input type="password" name="password" class="password-input" 
+                                           placeholder="Your password to delete" required>
+                                    <button type="submit" class="delete-btn">🗑️ Delete</button>
+                                </form>
+                            </div>
+                        {% elif user.email == 'Admin' %}
+                            <em style="color: #7f8c8d;">🔒 System account - cannot delete</em>
+                        {% else %}
+                            <em>(Your account - cannot delete)</em>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

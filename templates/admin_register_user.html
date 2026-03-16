@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Register New User - Tiaki Taonga Trust</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        .register-container { max-width: 500px; margin: 20px auto; }
+        .register-form { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .register-form label { display: block; margin: 15px 0 5px; font-weight: bold; color: #333; }
+        .register-form input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 1em; }
+        .register-form input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 2px rgba(102,126,234,0.1); }
+        .register-form button { 
+            width: 100%; 
+            margin-top: 25px; 
+            padding: 12px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            font-size: 1.1em; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: opacity 0.3s;
+        }
+        .register-form button:hover { opacity: 0.9; }
+        .info-box { 
+            margin-top: 20px; 
+            padding: 15px; 
+            background: #e8f4fd; 
+            border-left: 4px solid #2196f3; 
+            border-radius: 5px; 
+        }
+        .info-box h3 { margin-top: 0; color: #1976d2; }
+        .info-box ul { margin-bottom: 0; color: #555; }
+        .nav-links { margin: 20px 0; }
+        .nav-links a { 
+            margin-right: 15px; 
+            text-decoration: none; 
+            color: #667eea; 
+            font-weight: bold; 
+        }
+        .nav-links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <h1>👑 Register New User</h1>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">← Home</a>
+            <a href="{{ url_for('admin_dashboard') }}">📊 Dashboard</a>
+            <a href="{{ url_for('admin_users') }}">👥 Manage Users</a>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="flash {{ category }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="register-form">
+            <form method="post">
+                <div>
+                    <label>📧 Email:</label>
+                    <input type="email" name="email" placeholder="user@example.com" required autofocus>
+                </div>
+                
+                <div>
+                    <label>👤 First Name:</label>
+                    <input type="text" name="first_name" placeholder="John">
+                </div>
+                
+                <div>
+                    <label>👤 Last Name:</label>
+                    <input type="text" name="last_name" placeholder="Smith">
+                </div>
+                
+                <div>
+                    <label>🔑 Password:</label>
+                    <input type="password" name="password" placeholder="Enter password" required>
+                    <small style="color: #666; display: block; margin-top: 5px;">User can change this after first login</small>
+                </div>
+                
+                <button type="submit">✅ Register New User</button>
+            </form>
+        </div>
+        
+        <div class="info-box">
+            <h3>📋 Registration Guidelines</h3>
+            <ul>
+                <li>New users will receive their login details from you directly</li>
+                <li>They can update their profile and change password after logging in</li>
+                <li>All users can view and add research items</li>
+                <li>Only you (Chairperson) have administrative privileges</li>
+                <li>Users can be deleted from the <a href="{{ url_for('admin_users') }}">Manage Users</a> page</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

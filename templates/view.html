@@ -1,0 +1,377 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>View Research Item #{{ item.ID }}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+    <style>
+      .documents-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      .documents-table th {
+        background-color: #f2f2f2;
+        padding: 10px;
+        text-align: left;
+        border: 1px solid #ddd;
+      }
+      .documents-table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+      }
+      .upload-form {
+        border: 1px solid #ccc;
+        padding: 20px;
+        margin: 20px 0;
+        background-color: #f9f9f9;
+        border-radius: 5px;
+      }
+      .upload-form input[type="file"] {
+        padding: 5px;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      .upload-form textarea {
+        width: 100%;
+        padding: 5px;
+        margin-bottom: 10px;
+      }
+      .upload-form button {
+        background-color: #4caf50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .upload-form button:hover {
+        background-color: #45a049;
+      }
+      .action-link {
+        text-decoration: none;
+        margin-right: 10px;
+        padding: 3px 8px;
+        border-radius: 3px;
+      }
+      .view-link {
+        background-color: #2196f3;
+        color: white;
+      }
+      .download-link {
+        background-color: #4caf50;
+        color: white;
+      }
+      .delete-form {
+        display: inline;
+      }
+      .delete-btn {
+        background: none;
+        border: none;
+        color: red;
+        cursor: pointer;
+        text-decoration: underline;
+        padding: 0;
+        font-size: 1em;
+      }
+      .delete-btn:hover {
+        color: darkred;
+      }
+      .file-info {
+        color: #666;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Research Item #{{ item.ID }}</h1>
+
+    <div>
+      <a href="{{ url_for('index') }}">← Back to List</a>
+      <a href="{{ url_for('edit', item_id=item.ID) }}">✏️ Edit</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, msg in messages %}
+    <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <!-- Item Details -->
+    <h2>Item Details</h2>
+    <table>
+      <tr>
+        <th>ID:</th>
+        <td>{{ item.ID }}</td>
+      </tr>
+      <tr>
+        <th>Start Date:</th>
+        <td>{{ item.Start_Date or 'Not set' }}</td>
+      </tr>
+      <tr>
+        <th>End Date:</th>
+        <td>{{ item.End_Date or 'Not set' }}</td>
+      </tr>
+      <tr>
+        <th>Researcher:</th>
+        <td>{{ item.Name_of_Researcher or 'Not specified' }}</td>
+      </tr>
+      <tr>
+        <th>Reviewer:</th>
+        <td>{{ item.Name_of_Reviewer or 'Not specified' }}</td>
+      </tr>
+      <tr>
+        <th>Description:</th>
+        <td>{{ item.Description or 'Not specified' }}</td>
+      </tr>
+      <tr>
+        <th>Priority:</th>
+        <td>{{ item.Priority or 'Not set' }}</td>
+      </tr>
+      <tr>
+        <th>Status:</th>
+        <td>{{ item.Status or 'Not set' }}</td>
+      </tr>
+      <tr>
+        <th>Archive Location:</th>
+        <td>{{ item.ArchiveLocation or 'Not specified' }}</td>
+      </tr>
+      <tr>
+        <th>Other Links:</th>
+        <td>
+          {% if item.Other_Links %} {% for link in item.Other_Links.split(',')
+          %}
+          <a href="{{ link.strip() }}" target="_blank">{{ link.strip() }}</a
+          ><br />
+          {% endfor %} {% else %}No links{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>ID Notes:</th>
+        <td>{{ item.ID_Notes or 'No notes' }}</td>
+      </tr>
+      <tr>
+        <th>Created By:</th>
+        <td>
+          {{ item.created_by_email or 'Unknown' }} on {{ item.created_at or
+          'Unknown' }}
+        </td>
+      </tr>
+    </table>
+
+    <!-- Archive References -->
+    <h2 id="archive-refs">Archive References</h2>
+
+    <div style="border: 1px solid #ccc; padding: 15px; margin: 20px 0">
+      <h3>Add New Reference</h3>
+      <form
+        method="post"
+        action="{{ url_for('add_archive_ref', item_id=item.ID) }}"
+      >
+        <div>
+          <input
+            type="text"
+            name="reference_code"
+            placeholder="Archive Code *"
+            required
+          />
+        </div>
+        <div>
+          <input
+            type="url"
+            name="reference_url"
+            placeholder="Reference URL (optional)"
+          />
+        </div>
+        <div>
+          <textarea
+            name="description"
+            rows="2"
+            placeholder="Description (optional)"
+          ></textarea>
+        </div>
+        <button type="submit">Add</button>
+      </form>
+    </div>
+
+    {% if archive_refs %}
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>URL</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ref in archive_refs %}
+        <tr>
+          <td>{{ ref.reference_code }}</td>
+          <td>
+            {% if ref.reference_url %}<a
+              href="{{ ref.reference_url }}"
+              target="_blank"
+              >Link</a
+            >{% else %}-{% endif %}
+          </td>
+          <td>{{ ref.description or '-' }}</td>
+          <td>{{ ref.created_date }}</td>
+          <td>
+            <form
+              method="post"
+              action="{{ url_for('delete_archive_ref', reference_id=ref.reference_id) }}"
+              onsubmit="return confirm('Delete this reference?');"
+            >
+              <input type="hidden" name="item_id" value="{{ item.ID }}" />
+              <button type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No archive references added yet.</p>
+    {% endif %}
+
+    <!-- Documents Section -->
+    <h2 id="documents">📎 Documents</h2>
+
+    <!-- Upload Form -->
+    <div class="upload-form">
+      <h3>📤 Upload New Document</h3>
+      <form
+        method="post"
+        action="{{ url_for('upload_document', item_id=item.ID) }}"
+        enctype="multipart/form-data"
+      >
+        <div>
+          <label for="file">Choose file:</label><br />
+          <input type="file" name="file" id="file" required />
+        </div>
+        <div>
+          <label for="description">Description (optional):</label><br />
+          <textarea
+            name="description"
+            id="description"
+            rows="2"
+            placeholder="Enter a description for this document..."
+          ></textarea>
+        </div>
+        <div>
+          <button type="submit">📤 Upload Document</button>
+        </div>
+      </form>
+      <p class="file-info">
+        <small
+          >Allowed file types: pdf, doc, docx, txt, jpg, jpeg, png, gif, zip,
+          xlsx, xls, pptx, ppt, csv, mp3, mp4, wav (Max: 50MB)</small
+        >
+      </p>
+    </div>
+
+    <!-- Documents List -->
+    {% if documents %}
+    <table class="documents-table">
+      <thead>
+        <tr>
+          <th>Icon</th>
+          <th>Document Name</th>
+          <th>Description</th>
+          <!-- New column -->
+          <th>Type</th>
+          <th>Size</th>
+          <th>Uploaded</th>
+          <th>Uploaded By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td style="text-align: center; font-size: 1.5em">{{ doc.icon }}</td>
+          <td>
+            <strong>{{ doc.document_name }}</strong>
+          </td>
+          <td>
+            {% if doc.description %}
+            <span style="color: #666">{{ doc.description }}</span>
+            {% else %}
+            <span style="color: #999; font-style: italic">No description</span>
+            {% endif %}
+          </td>
+          <td>
+            {{ doc.file_type.split('/')[-1] if doc.file_type else 'Unknown' }}
+          </td>
+          <td>{{ doc.formatted_size }}</td>
+          <td>{{ doc.upload_date }}</td>
+          <td>{{ doc.uploaded_by_email or 'Unknown' }}</td>
+          <td>
+            {% set filename = doc.file_path.split('/')[-1] %}
+            <a
+              href="{{ url_for('view_document', filename=filename) }}"
+              target="_blank"
+              class="action-link view-link"
+              title="View"
+              >👁️ View</a
+            >
+            <a
+              href="{{ url_for('download_document', filename=filename) }}"
+              class="action-link download-link"
+              title="Download"
+              >⬇️ Download</a
+            >
+            <form
+              method="post"
+              action="{{ url_for('delete_document', document_id=doc.document_id) }}"
+              class="delete-form"
+              onsubmit="return confirm('Are you sure you want to delete {{ doc.document_name }}?');"
+            >
+              <input type="hidden" name="item_id" value="{{ item.ID }}" />
+              <button type="submit" class="delete-btn" title="Delete">
+                🗑️ Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div
+      style="
+        padding: 20px;
+        background-color: #f9f9f9;
+        border: 1px dashed #ccc;
+        text-align: center;
+        margin-top: 20px;
+      "
+    >
+      <p style="color: #666">
+        No documents uploaded yet. Use the form above to upload documents.
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- Delete Item -->
+    <div style="margin-top: 40px; padding: 20px; background: #fff3cd">
+      <h3>⚠️ Danger Zone</h3>
+      <p>Deleting this item removes all associated references and documents.</p>
+      <form
+        method="post"
+        action="{{ url_for('delete', item_id=item.ID) }}"
+        onsubmit="
+          return confirm('Are you absolutely sure? This cannot be undone.');
+        "
+      >
+        <button type="submit" style="background: #e74c3c">
+          Delete Item #{{ item.ID }}
+        </button>
+      </form>
+    </div>
+  </body>
+</html>

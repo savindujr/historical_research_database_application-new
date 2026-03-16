@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Add {{ ref_key|capitalize }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h1>Add {{ ref_key|capitalize }}</h1>
+    <a href="{{ url_for('refs_list', ref_key=ref_key) }}">← Back</a>
+    
+    <form method="post">
+        <div>
+            <label>Name:</label>
+            <input type="text" name="name" required>
+        </div>
+        <button type="submit">Add</button>
+    </form>
+</body>
+</html>

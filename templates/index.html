@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tiaki Taonga Trust</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body>
+<body>
+    <div class="logo-container">
+        <style>
+            .logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 0 auto 20px auto;
+  max-width: 600px;
+  position: relative;
+  padding: 40px 20px;
+}
+.logo-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("{{ url_for('static', filename='logo.jpeg') }}");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.3;
+  z-index: 1;
+}
+.logo-container h1 {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+        </style>
+        <h1>Tiaki Taonga Trust Historical Research Database</h1>
+    </div>
+
+<nav>
+    <span>Welcome, {{ session.user_name }}</span> |
+    <a href="{{ url_for('add') }}">Add Item</a> |
+    <a href="{{ url_for('refs_list', ref_key='priority') }}">Priorities</a> |
+    <a href="{{ url_for('refs_list', ref_key='status') }}">Statuses</a> |
+    <a href="{{ url_for('refs_list', ref_key='description') }}">Descriptions</a> |
+    <a href="{{ url_for('refs_list', ref_key='location') }}">Locations</a> |
+    
+    {% if session.user_email == rachel_email %}
+        <a href="{{ url_for('admin_users') }}">👥 Manage Users</a> |
+        <a href="{{ url_for('admin_dashboard') }}" style="color: gold; font-weight: bold;">👑 Admin</a> |
+    {% else %}
+        <a href="{{ url_for('list_users') }}">Users</a> |
+    {% endif %}
+    
+    <a href="{{ url_for('profile') }}">Profile</a> |
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, msg in messages %}
+    <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Start</th>
+          <th>Researcher</th>
+          <th>Description</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Location</th>
+          <th>Refs</th>
+          <th>Docs</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ it.ID }}</td>
+          <td>{{ it.Start_Date or '' }}</td>
+          <td>{{ it.Name_of_Researcher or '' }}</td>
+          <td>{{ it.Description or '-' }}</td>
+          <td>{{ it.Priority or '-' }}</td>
+          <td>{{ it.Status or '-' }}</td>
+          <td>{{ it.ArchiveLocation or '-' }}</td>
+          <td class="center">
+            <a href="{{ url_for('view', item_id=it.ID) }}#archive-refs"
+              >{{ it.ArchiveRefCount }}</a
+            >
+          </td>
+          <td class="center">
+            <a href="{{ url_for('view', item_id=it.ID) }}#documents"
+              >{{ it.DocumentCount }}</a
+            >
+          </td>
+          <td>
+            <a href="{{ url_for('view', item_id=it.ID) }}">View</a>
+            <a href="{{ url_for('edit', item_id=it.ID) }}">Edit</a>
+            <form
+              method="post"
+              action="{{ url_for('delete', item_id=it.ID) }}"
+              style="display: inline"
+              onsubmit="return confirm('Delete this item?');"
+            >
+              <button type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ ref_key|capitalize }} List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='ref.css') }}">
+</head>
+<body>
+    <h1>{{ ref_key|capitalize }} Values</h1>
+    <div>
+        <a href="{{ url_for('index') }}">← Home</a>
+        <a href="{{ url_for('refs_add', ref_key=ref_key) }}">Add New</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="flash {{ category }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <ul>
+        {% for r in rows %}
+        <li>
+            {{ r.id }} - {{ r.name }}
+            <form method="post" action="{{ url_for('refs_delete', ref_key=ref_key, item_id=r.id) }}" style="display:inline"
+                  onsubmit="return confirm('Delete {{ r.name }}?');">
+                <button type="submit">Delete</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
